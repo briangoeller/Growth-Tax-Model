@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growth-Indexed Taxation — Revenue Model</title>
+<style>
+  :root {
+    --bg: #F4EFE3;
+    --surface: #FBF8EF;
+    --surface-warm: #F0E9D6;
+    --ink: #1B1714;
+    --ink-soft: #4A423D;
+    --ink-mute: #7A7066;
+    --rule: #DDD5C2;
+    --tier-1: #4D6B33;   /* pickle — productive */
+    --tier-2: #6B8543;
+    --tier-3: #C9921F;   /* fulcrum — mustard */
+    --tier-4: #B05A2C;
+    --tier-5: #A8341F;   /* ketchup — speculative */
+    --positive: #4D6B33;
+    --negative: #A8341F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Source Serif 4", Georgia, serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  h1 {
+    font-family: "Archivo Black", Impact, sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 0.5rem;
+  }
+  .subtitle {
+    font-family: "Familjen Grotesk", system-ui, sans-serif;
+    font-size: 1.125rem;
+    color: var(--ink-soft);
+    margin: 0 0 1.5rem;
+  }
+  .blurb {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    max-width: 64ch;
+    margin: 0;
+  }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 2.5rem;
+  }
+  @media (max-width: 880px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 1.5rem;
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+  }
+  .controls h2 {
+    font-family: "Archivo Black", Impact, sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0 0 1rem;
+  }
+  .control {
+    margin-bottom: 1.25rem;
+  }
+  .control label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: "Familjen Grotesk", system-ui, sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 0.375rem;
+  }
+  .control .val {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.875rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .control input[type="range"] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--tier-3);
+  }
+  .control .desc {
+    font-size: 0.75rem;
+    color: var(--ink-mute);
+    margin-top: 0.25rem;
+    line-height: 1.4;
+  }
+  .reset {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.625rem 1rem;
+    background: var(--surface-warm);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: "Familjen Grotesk", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .reset:hover { background: var(--rule); }
+  .results {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 1.25rem 1rem;
+  }
+  .result-label {
+    font-family: "Familjen Grotesk", system-ui, sans-serif;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin: 0 0 0.5rem;
+  }
+  .result-value {
+    font-family: "Archivo Black", Impact, sans-serif;
+    font-size: 1.875rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .result-unit {
+    font-family: "Familjen Grotesk", system-ui, sans-serif;
+    font-size: 0.8125rem;
+    color: var(--ink-mute);
+    margin-left: 0.25rem;
+  }
+  .result-card.delta-positive .result-value { color: var(--positive); }
+  .result-card.delta-negative .result-value { color: var(--negative); }
+  .delta-note {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.75rem;
+    color: var(--ink-mute);
+    margin-top: 0.5rem;
+  }
+  h2.section {
+    font-family: "Archivo Black", Impact, sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+    margin: 2rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    font-family: "Familjen Grotesk", system-ui, sans-serif;
+    font-size: 0.875rem;
+  }
+  thead {
+    background: var(--surface-warm);
+  }
+  th {
+    text-align: left;
+    font-weight: 600;
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-family: "JetBrains Mono", monospace; }
+  .tier-marker {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+  }
+  .tier-1 { background: var(--tier-1); }
+  .tier-2 { background: var(--tier-2); }
+  .tier-3 { background: var(--tier-3); }
+  .tier-4 { background: var(--tier-4); }
+  .tier-5 { background: var(--tier-5); }
+  .formula {
+    background: var(--surface);
+    border-left: 3px solid var(--tier-3);
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+  .formula strong { color: var(--ink); }
+  .notes {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .notes h2 {
+    font-family: "Familjen Grotesk", system-ui, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin: 0 0 0.75rem;
+  }
+  footer {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-family: "Familjen Grotesk", system-ui, sans-serif;
+    font-size: 0.8125rem;
+    color: var(--ink-mute);
+  }
+  footer a { color: var(--ink-soft); }
+  .baseline-note {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.75rem;
+    color: var(--ink-mute);
+    margin-top: 0.25rem;
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Familjen+Grotesk:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+</head>
+<body>
+
+<header>
+  <h1>Revenue Model</h1>
+  <p class="subtitle">Growth-Indexed Taxation — interactive companion to the white paper</p>
+  <p class="blurb">
+    The model takes the five-tier operational schedule, derives the passive-income schedule from the
+    Tier&nbsp;3 fulcrum, applies the operational and passive shares (&alpha; and 1&minus;&alpha;) within each tier
+    to the taxable base, and subtracts an avoidance drag. Adjust any of the inputs to see the projection
+    recompute. All defaults match the white paper.
+  </p>
+</header>
+
+<main>
+  <section>
+    <div class="results">
+      <div class="result-card" id="card-gross">
+        <p class="result-label">Gross revenue</p>
+        <p class="result-value"><span id="gross-val">5,628</span><span class="result-unit">$B</span></p>
+        <p class="delta-note">before avoidance drag</p>
+      </div>
+      <div class="result-card" id="card-net">
+        <p class="result-label">Net revenue</p>
+        <p class="result-value"><span id="net-val">5,065</span><span class="result-unit">$B</span></p>
+        <p class="delta-note" id="net-detail">after 10% avoidance drag</p>
+      </div>
+      <div class="result-card" id="card-delta">
+        <p class="result-label">Δ vs. baseline</p>
+        <p class="result-value"><span id="delta-val">+625</span><span class="result-unit">$B</span></p>
+        <p class="delta-note" id="delta-pct">+14.1% above FY2023 baseline</p>
+      </div>
+    </div>
+
+    <h2 class="section">Tier-by-tier revenue</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th class="num">Base share</th>
+          <th class="num">α</th>
+          <th class="num">Op. rate</th>
+          <th class="num">Passive rate</th>
+          <th class="num">Revenue ($B)</th>
+        </tr>
+      </thead>
+      <tbody id="tier-rows">
+        <!-- populated by JS -->
+      </tbody>
+    </table>
+
+    <div class="formula">
+      For each tier, <strong>Revenue = taxable_base × tier_share × [α × op_rate + (1−α) × passive_rate]</strong><br>
+      Passive rate is calculated as the midpoint between the tier's operational rate and the fulcrum rate.<br>
+      Sum across tiers gives gross revenue. Net = gross × (1 − avoidance_drag).
+    </div>
+
+    <h2 class="section">Notes on uncertainty</h2>
+    <p>
+      The white paper reports a central revenue estimate carrying an uncertainty range of approximately
+      <strong>±30% at the 90% confidence level</strong>, reflecting imprecision in the taxable base by tier,
+      the α estimates, the behavioral assumptions, and the avoidance drag. The model is a structural
+      order-of-magnitude calculation, not a forecast. The honest case for the framework is not that it
+      raises a specific amount of additional revenue — it is that it raises revenue at all while
+      simultaneously producing a capital allocation signal the current code lacks.
+    </p>
+    <p>
+      Baseline figures: FY2023. Federal receipts $4.44T (~16% of GDP), GDP $27.4T, taxable share 65%
+      (giving a $17.81T taxable base). See the white paper, Part IV, for derivation.
+    </p>
+  </section>
+
+  <aside class="controls">
+    <h2>Inputs</h2>
+
+    <div class="control">
+      <label>Tier 1 op. rate <span class="val" id="t1-val">0%</span></label>
+      <input type="range" id="t1" min="-20" max="50" step="1" value="0">
+      <p class="desc">Highest multiplier (≥1.8): agriculture, energy infrastructure, primary manufacturing.</p>
+    </div>
+
+    <div class="control">
+      <label>Tier 2 op. rate <span class="val" id="t2-val">18%</span></label>
+      <input type="range" id="t2" min="0" max="60" step="1" value="18">
+      <p class="desc">Multiplier 1.5–1.8: construction, secondary manufacturing, industrial logistics.</p>
+    </div>
+
+    <div class="control">
+      <label>Tier 3 (fulcrum) <span class="val" id="t3-val">29%</span></label>
+      <input type="range" id="t3" min="10" max="50" step="1" value="29">
+      <p class="desc">Multiplier 1.2–1.5: retail, wholesale, professional services. Anchors the passive schedule.</p>
+    </div>
+
+    <div class="control">
+      <label>Tier 4 op. rate <span class="val" id="t4-val">45%</span></label>
+      <input type="range" id="t4" min="20" max="70" step="1" value="45">
+      <p class="desc">Multiplier 1.0–1.2: real estate, traditional financial services.</p>
+    </div>
+
+    <div class="control">
+      <label>Tier 5 op. rate <span class="val" id="t5-val">68%</span></label>
+      <input type="range" id="t5" min="30" max="90" step="1" value="68">
+      <p class="desc">Multiplier &lt;1.0: speculative finance, derivatives, proprietary trading.</p>
+    </div>
+
+    <div class="control">
+      <label>Avoidance drag <span class="val" id="drag-val">10%</span></label>
+      <input type="range" id="drag" min="0" max="35" step="1" value="10">
+      <p class="desc">Classification arbitrage and offshore leakage. Modeled as % reduction in gross.</p>
+    </div>
+
+    <div class="control">
+      <label>Taxable share of GDP <span class="val" id="share-val">65%</span></label>
+      <input type="range" id="share" min="40" max="85" step="1" value="65">
+      <p class="desc">Total taxable base as fraction of GDP. FY2023 default ≈ 65%.</p>
+    </div>
+
+    <button class="reset" id="reset">Reset to defaults</button>
+  </aside>
+</main>
+
+<footer>
+  Growth-Indexed Taxation — Revenue Model. Working paper companion. © Brian Goeller, 2026.
+  Part of <a href="https://briangoeller.github.io/Buildaburger/">Buildaburger</a>.
+</footer>
+
+<script>
+  // Static parameters (FY2023 baseline)
+  const GDP = 27400; // billions
+  const BASELINE_RECEIPTS = 4440; // FY2023 federal receipts, billions
+
+  // Default tier configuration
+  const DEFAULTS = {
+    t1: 0,  t2: 18, t3: 29, t4: 45, t5: 68,
+    drag: 10, share: 65
+  };
+
+  // Tier base shares and α (operational fraction) — held fixed; sliders only control rates
+  const TIERS = [
+    { id: 1, label: "Tier 1 — productive", share: 0.08, alpha: 0.80 },
+    { id: 2, label: "Tier 2",              share: 0.22, alpha: 0.75 },
+    { id: 3, label: "Tier 3 — fulcrum",    share: 0.30, alpha: 0.65 },
+    { id: 4, label: "Tier 4",              share: 0.26, alpha: 0.50 },
+    { id: 5, label: "Tier 5 — speculative",share: 0.14, alpha: 0.35 }
+  ];
+
+  // Get current inputs
+  function getInputs() {
+    return {
+      rates: [
+        +document.getElementById("t1").value,
+        +document.getElementById("t2").value,
+        +document.getElementById("t3").value,
+        +document.getElementById("t4").value,
+        +document.getElementById("t5").value
+      ],
+      drag: +document.getElementById("drag").value / 100,
+      share: +document.getElementById("share").value / 100
+    };
+  }
+
+  // Passive rate formula: midpoint between tier's operational rate and fulcrum
+  function passiveRate(opRate, fulcrum) {
+    return (opRate + fulcrum) / 2;
+  }
+
+  // Recompute everything
+  function recompute() {
+    const { rates, drag, share } = getInputs();
+    const fulcrum = rates[2]; // Tier 3 is the fulcrum
+    const taxableBase = GDP * share;
+
+    const tierRevs = TIERS.map((t, i) => {
+      const opRate = rates[i];
+      const pRate = passiveRate(opRate, fulcrum);
+      const base = taxableBase * t.share;
+      const rev = base * (t.alpha * (opRate / 100) + (1 - t.alpha) * (pRate / 100));
+      return { ...t, opRate, pRate, base, rev };
+    });
+
+    const gross = tierRevs.reduce((sum, t) => sum + t.rev, 0);
+    const net = gross * (1 - drag);
+    const delta = net - BASELINE_RECEIPTS;
+    const deltaPct = (delta / BASELINE_RECEIPTS) * 100;
+
+    // Render tier table
+    const rows = tierRevs.map(t => {
+      const pRateDisplay = t.pRate.toFixed(1).replace(/\.0$/, "");
+      return '<tr>' +
+        '<td><span class="tier-marker tier-' + t.id + '"></span>' + t.label + '</td>' +
+        '<td class="num">' + (t.share * 100).toFixed(0) + '%</td>' +
+        '<td class="num">' + (t.alpha * 100).toFixed(0) + '%</td>' +
+        '<td class="num">' + t.opRate + '%</td>' +
+        '<td class="num">' + pRateDisplay + '%</td>' +
+        '<td class="num">' + fmt(t.rev) + '</td>' +
+      '</tr>';
+    }).join("");
+    document.getElementById("tier-rows").innerHTML = rows;
+
+    // Render headline values
+    document.getElementById("gross-val").textContent = fmt(gross);
+    document.getElementById("net-val").textContent = fmt(net);
+    document.getElementById("net-detail").textContent =
+      "after " + (drag * 100).toFixed(0) + "% avoidance drag";
+
+    const sign = delta >= 0 ? "+" : "";
+    document.getElementById("delta-val").textContent = sign + fmt(Math.abs(delta) * Math.sign(delta));
+    document.getElementById("delta-pct").textContent =
+      sign + deltaPct.toFixed(1) + "% vs. FY2023 baseline ($4,440B)";
+
+    const card = document.getElementById("card-delta");
+    card.classList.remove("delta-positive", "delta-negative");
+    card.classList.add(delta >= 0 ? "delta-positive" : "delta-negative");
+
+    // Update slider value labels
+    document.getElementById("t1-val").textContent = rates[0] + "%";
+    document.getElementById("t2-val").textContent = rates[1] + "%";
+    document.getElementById("t3-val").textContent = rates[2] + "%";
+    document.getElementById("t4-val").textContent = rates[3] + "%";
+    document.getElementById("t5-val").textContent = rates[4] + "%";
+    document.getElementById("drag-val").textContent = (drag * 100).toFixed(0) + "%";
+    document.getElementById("share-val").textContent = (share * 100).toFixed(0) + "%";
+  }
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  // Wire up
+  ["t1", "t2", "t3", "t4", "t5", "drag", "share"].forEach(id => {
+    document.getElementById(id).addEventListener("input", recompute);
+  });
+
+  document.getElementById("reset").addEventListener("click", () => {
+    Object.entries(DEFAULTS).forEach(([id, val]) => {
+      document.getElementById(id).value = val;
+    });
+    recompute();
+  });
+
+  // Initial render
+  recompute();
+</script>
+
+</body>
+</html>
