@@ -1,4 +1,4 @@
-# Growth-Indexed Taxation
+# Growth-Tax-Model
 
 > A multiplier-based framework for federal tax policy.
 
@@ -46,7 +46,7 @@ The model is a static, structural, order-of-magnitude estimate. It is **not a fo
 
 ## Citation
 
-> Goeller, B. (2026). *Growth-Indexed Taxation: A Multiplier-Based Framework for Federal Tax Policy*. Working paper, first draft. Available from <https://briangoeller.github.io/Buildaburger/> and <https://github.com/briangoeller/Growth-Indexed-Taxation>.
+> Goeller, B. (2026). *Growth-Indexed Taxation: A Multiplier-Based Framework for Federal Tax Policy*. Working paper, first draft. Available from <https://briangoeller.github.io/Buildaburger/> and <https://github.com/briangoeller/Growth-Tax-Model>.
 
 ---
 
