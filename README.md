@@ -6,6 +6,7 @@ This repository hosts the artifacts for **Growth-Indexed Taxation: A Multiplier-
 
 The narrative entry point lives at **[briangoeller.github.io/Buildaburger](https://briangoeller.github.io/Buildaburger/)** under the *Growth-Indexed Taxation* burger. This repo holds the documents the burger page links to.
 
+https://doi.org/10.5281/zenodo.22663368
 ---
 
 ## The framework, in one paragraph
